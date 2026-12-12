@@ -79,7 +79,7 @@ They work without it, using their own design process.
 /business-website "pet supplies ecommerce website"
 ```
 
-Run it in an empty folder for a new site. It inspects the repository, asks for missing configuration (additional notes last), summarizes the brief, then implements the agreed website.
+Run it in an empty folder for a new site. It inspects the repository, asks for missing configuration (additional notes last), summarizes the brief, then implements the agreed website. Mobile is built and checked as its own layout (390 / 768 / 1440px), not a squeezed desktop.
 
 ### Redesign an existing site
 
@@ -88,7 +88,7 @@ Run it in an empty folder for a new site. It inspects the repository, asks for m
 /business-website-redesign "homepage and booking flow, make it feel more premium"
 ```
 
-Run it inside the existing project. It audits the site (desktop and mobile screenshots, content, UX, bugs, accessibility, SEO, performance), reports ranked findings, confirms scope with you, then applies the smallest effective changes and verifies them with before/after comparisons. It keeps the current stack, URLs, data, and working features, and only proposes a rebuild with evidence and your approval.
+Run it inside the existing project. It audits the site (desktop and mobile screenshots, content, UX, bugs, accessibility, SEO, performance), reports ranked findings, confirms scope with you, then applies the smallest effective changes and verifies them with before/after comparisons. It keeps the current stack, URLs, data, and working features, and only proposes a rebuild with evidence and your approval. If the project has no git history, it offers to snapshot it first so every change can be reverted. Mobile responsiveness is always part of the audit and the fixes.
 
 ## Notes
 

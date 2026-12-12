@@ -290,7 +290,21 @@ When requested:
 - Responsive navigation and layouts.
 - Empty, loading, error, and success states.
 
-## 8. Architecture and data
+## 8. Mobile responsiveness (required)
+
+Most visitors to a small business site arrive on a phone. Mobile is a first-class layout, not a squeezed desktop.
+
+- Design and check at these widths: **360–390px** (phones), **768px** (tablet), **1024px**, and **1440px** (desktop).
+- No horizontal scrolling at any width. Long rows (category chips, filters, tabs) become a swipeable row or wrap; tables become stacked cards or scroll inside their own container.
+- Navigation: a mobile menu that opens and closes with the keyboard and screen readers, closes on route change, and keeps the primary action (shop, book, call) reachable.
+- Tap targets at least 44×44px for primary controls, never under 24×24px. Keep spacing between adjacent links.
+- Body text at least 16px; form inputs at least 16px so iOS does not zoom on focus. Use the right input types (`email`, `tel`, `number`, `date`) and `autocomplete`.
+- Give key screens their own mobile layout where it helps: hero stacking order and image crop, a sticky add-to-cart or book bar on long product/service pages, a checkout that fits one column.
+- Images: responsive `sizes`, sensible crops per breakpoint, no layout shift.
+- Respect safe areas (`env(safe-area-inset-bottom)`) for fixed bottom bars.
+- Verify with real screenshots at each width (see Testing), not by reading CSS.
+
+## 9. Architecture and data
 
 - Use reusable components without forcing every industry into identical page layouts.
 - Keep business-specific content/data separate from presentation where sensible.
@@ -303,7 +317,7 @@ When requested:
 - Preserve existing data. Never run destructive migrations, resets, or seed operations against user data without explicit approval.
 - Do not add a complex backend, state library, or dependency without a concrete need.
 
-## 9. SEO, performance, and metadata
+## 10. SEO, performance, and metadata
 
 As appropriate:
 - Unique page titles and descriptions.
@@ -317,14 +331,14 @@ As appropriate:
 - Structured data only for facts that are accurate and applicable.
 - Avoid keyword stuffing and fabricated business claims.
 
-## 10. Testing and verification
+## 11. Testing and verification
 
 Run the project's available checks and test actual user journeys. Add or update tests when appropriate.
 
 Minimum verification:
 - App starts and builds successfully.
 - Main routes and navigation work.
-- Desktop and mobile layouts are usable.
+- Screenshots at 390px, 768px and 1440px for every main page show no horizontal scrolling, overlapping or cut-off content, and usable navigation. Scroll through each page before a full-page screenshot so lazy-loaded images and scroll animations have loaded.
 - Images and fonts load.
 - Forms validate and show correct states.
 - Booking availability prevents conflicts when booking exists.
@@ -337,7 +351,7 @@ Minimum verification:
 
 Do not claim tests passed unless they were run. If a check cannot be run, state why and what remains unverified.
 
-## 11. Implementation sequence
+## 12. Implementation sequence
 
 1. Inspect repository and instructions.
 2. Conduct the guided configuration interview, ending with Additional notes.
@@ -345,14 +359,14 @@ Do not claim tests passed unless they were run. If a check cannot be run, state 
 4. Confirm material architecture choices and any paid/external integrations.
 5. Create the industry-specific design brief and select the design skill if available.
 6. Implement the data model and backend workflows required by the agreed scope.
-7. Build the public website and responsive layouts.
+7. Build the public website with mobile and desktop layouts.
 8. Build authentication and admin workflows when required, including sign-out.
 9. Add content and image assets.
 10. Run tests and manually verify key journeys.
 11. Perform a visual critique and refinement pass.
 12. Deliver a concise summary of what was built, how to run it, what was tested, and any limitations.
 
-## 12. Completion report
+## 13. Completion report
 
 At completion, report:
 - Business concept and design direction.
