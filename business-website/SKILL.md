@@ -90,7 +90,12 @@ Never treat hiding a button as authorization. Enforce access on the server/backe
 ### E. Database and persistence — ask explicitly when applicable
 If the app needs accounts, bookings, orders, inventory, customer records, or persistent admin-managed content, explain that durable storage is required and ask before choosing or adding infrastructure.
 
-Ask:
+Ask where the site will run **before** choosing a database — the hosting target decides what storage works:
+- **Serverless hosts (Vercel, Netlify, Cloudflare)** have no persistent disk: local files and SQLite in `/tmp` are lost between instances and restarts. Use a hosted database, provisioned through the platform's marketplace where one exists (for example Neon Postgres on Vercel, free tier, region close to the users and to the functions).
+- **A VPS, container with a volume, or desktop app** has a persistent disk: SQLite is a good, dependency-light choice.
+- **Local-only demo**: anything works, but say it will need to change if it is deployed later.
+
+Then ask:
 - Should data persist in a database, or is local-only persistence sufficient?
 - Is there an existing database or provider to use?
 - If new: does the user have a preference (e.g. PostgreSQL, SQLite, MySQL, Supabase, or another service)?
@@ -106,7 +111,7 @@ For a simple brochure website with no persistent user-generated data, do not add
 - Backend and API preference, if any.
 - Styling/UI library preference.
 - Image generation or image sourcing availability.
-- Local-only, deployable, or deployment target.
+- Local-only, deployable, or deployment target (ask together with Database, above — it changes the storage choice).
 - Any budget, licensing, or dependency restrictions.
 
 Inspect first; do not ask the user to repeat what the repository already establishes.
@@ -141,6 +146,7 @@ A business website must not look like a generic template with a different logo a
 
 - Discover whether a `frontend-design` skill or equivalent UI design skill is installed and relevant.
 - If available, read and follow it before designing and implementing the frontend.
+- Roles when both are installed: `frontend-design` sets the art direction (concept, palette, type, layout); `ui-ux-pro-max` (or a similar design-data skill) is for palette and font checks, contrast, and accessibility rules. Do not adopt a design-system generator's suggested style wholesale — its defaults (e.g. trust-blue + orange CTA, Poppins, glassmorphism) are the template look this skill exists to avoid.
 - If unavailable, apply the design discovery process above yourself. Do not block the project on installing another skill.
 - Do not install skills, packages, or tools without user approval where installation requires it.
 
@@ -202,6 +208,7 @@ Never invent verifiable facts such as licenses, certifications, awards, professi
 - Optimize image sizes and formats; provide useful alt text.
 - Do not use broken, temporary, or hotlinked assets that are likely to disappear.
 - Do not imply generated people are actual staff or customers.
+- No image tool, or the subject is software, design, or other screen-based work: code-drawn illustrations and example screens (inline SVG or SVG files) are a strong default — free, crisp at every size, on-brand, and no external service. Give each fictional client its own colors so a gallery doesn't look like one template.
 
 ## 5. Portfolio-ready content and truthful presentation
 
@@ -215,6 +222,7 @@ However, visual polish must not depend on deception:
 - Do not add visible "demo" wording to normal public UI merely to explain implementation details. Keep technical limitations and simulated functionality in developer documentation or appropriate transaction disclosures.
 - Clearly distinguish simulated payment, unavailable integrations, and non-production workflows at the point where a user could reasonably misunderstand them.
 - A portfolio case study should accurately identify the project as a concept/fictitious brand when that is the truth.
+- Galleries of work the business has not actually done (example screens, sample projects, mockups for fictional clients) must be labelled as such — e.g. a heading "Example designs" and a caption "sample design for a fictional business" — never presented as past client work.
 
 The result should be credible and polished without falsely representing fictional claims as real.
 
@@ -260,6 +268,7 @@ When requested:
 - Customer details.
 - Booking confirmation/reference.
 - Cancellation/rescheduling if scoped.
+- Holidays and closures: at minimum, let the admin block dates/times. Raise local public holidays with the user — in many countries (e.g. the Philippines) dates are set by yearly proclamation and move. Take holiday dates only from official sources, never from memory; if not built, list it under known limitations.
 
 Prevent conflicting bookings using server-side validation and suitable data constraints. Do not use hardcoded availability as though it were live operational availability.
 
@@ -269,6 +278,8 @@ Prevent conflicting bookings using server-side validation and suitable data cons
 - Loading, success, and error states.
 - Persist submissions if persistence is part of the agreed scope.
 - Avoid claiming an email was sent unless an email service is configured and confirms it.
+- Any user-facing promise that depends on a person doing something by hand (e.g. "We'll send the meeting link", "We'll call to confirm") must appear in the completion report as a manual step, and the admin view should make the pending action obvious.
+- Real outbound email needs a verified sending domain. With only a placeholder domain, transactional email can't reach visitors — say so rather than wiring a provider that can only send to the account owner.
 
 ### Admin and content management
 When requested:
@@ -349,9 +360,31 @@ Minimum verification:
 - No obvious console, server, or build errors.
 - No dead buttons, placeholder links, empty sections, or accidental "TODO" content in user-facing pages.
 
+How to test: default to a local headless browser — `playwright-core` installed in a scratch directory (not the project) driving the system Chromium/Chrome via `executablePath`. It needs no user interaction and can script whole journeys (validation → booking → conflict → admin → sign-out) and capture screenshots at each width. Use a browser extension only when the user wants to watch or needs their own signed-in session. Measure horizontal overflow with `document.documentElement.scrollWidth - innerWidth`, not by eye.
+
+After verification, delete the test records you created (match them by your test emails), and stop only servers you started — by task or PID, never with a broad `pkill`.
+
 Do not claim tests passed unless they were run. If a check cannot be run, state why and what remains unverified.
 
-## 12. Implementation sequence
+## 12. Deployment
+
+Deploy only when the user asks. Then:
+1. Initialize git if needed and commit with no secrets, databases, or `.env` files (keep `.env.example`, which may need an explicit `!.env.example` in `.gitignore`).
+2. Create the remote repository **private** unless the user says public.
+3. Confirm the storage works on the host (see Database and persistence). Provision hosted services through the platform's marketplace; accepting a provider's terms needs the user's explicit yes.
+4. Set secrets as host environment variables, never in the repo. Weak demo passwords the user asks for (e.g. `password1234`) are acceptable only this way, and must be named as demo-only in the report.
+5. Make schema creation automatic and idempotent (e.g. a migrate script that runs before the build).
+6. Test the live URL: main routes, one real end-to-end write (e.g. a booking), admin sign-in/sign-out — and repeat the admin flow a few times to catch per-instance state. Then remove the test data.
+
+## 13. Known pitfalls
+
+- **Read the installed framework's own docs before data code.** E.g. Next.js 16 with Cache Components: reading cookies, the current time, or the database must sit inside `<Suspense>`, and synchronous drivers need `await connection()` first. The version-matched docs ship in `node_modules/next/dist/docs/`.
+- **Keep form input after a failed submit.** React 19 resets a form after a server action; return the submitted values with the errors and use them as `defaultValue`.
+- **Horizontal scroll rows inside forms or grids:** `<fieldset>` and grid/flex children default to min-content width, so a swipeable chip/date row stretches the whole page. Add `min-width: 0` (`min-w-0`).
+- **Parallel build workers and SQLite:** set a busy timeout, or builds fail with "database is locked".
+- **Stray lockfiles in a parent directory** can make the bundler pick the wrong workspace root; pin it in config (e.g. `turbopack.root`).
+
+## 14. Implementation sequence
 
 1. Inspect repository and instructions.
 2. Conduct the guided configuration interview, ending with Additional notes.
@@ -364,9 +397,10 @@ Do not claim tests passed unless they were run. If a check cannot be run, state 
 9. Add content and image assets.
 10. Run tests and manually verify key journeys.
 11. Perform a visual critique and refinement pass.
-12. Deliver a concise summary of what was built, how to run it, what was tested, and any limitations.
+12. Deploy if requested (see Deployment) and verify the live site.
+13. Deliver a concise summary of what was built, how to run it, what was tested, and any limitations.
 
-## 13. Completion report
+## 15. Completion report
 
 At completion, report:
 - Business concept and design direction.
@@ -378,6 +412,8 @@ At completion, report:
 - Environment variables required (names only; never expose secret values).
 - Tests/checks actually executed and their results.
 - Any simulated, unavailable, or unverified integrations.
+- Manual steps the site promises (e.g. sending meeting links) and demo-only settings (e.g. weak demo passwords).
+- Live URL and repository, if deployed, and what was verified on the live site.
 - Remaining work or known limitations.
 
 Do not claim production readiness, security certification, live payment processing, or real-world business operation unless those claims have been verified.
