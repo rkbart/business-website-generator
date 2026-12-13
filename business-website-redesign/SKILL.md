@@ -24,11 +24,13 @@ Improve an existing business website in place. The output is a measurably better
 2. Map the stack: package manifests, framework, routing, styling system, design tokens, component library, CMS/data sources, auth, tests, build and deploy config.
 3. List every route/page and the main user journeys (browse, buy, book, inquire, sign in, admin).
 4. Find where content lives (hardcoded, JSON, CMS, database) so copy changes go to the right place.
-5. Run the app locally if possible. If it cannot run, say why and audit from code only, marking findings as unverified.
+5. Check that storage fits the host: file-based storage or SQLite on a serverless host (Vercel, Netlify) loses data between instances — record it as a high-impact finding and propose a hosted database (e.g. Neon via the Vercel Marketplace).
+6. Read the installed framework version's own docs before changing data or rendering code (e.g. `node_modules/next/dist/docs/` for Next.js 16).
+7. Run the app locally if possible. If it cannot run, say why and audit from code only, marking findings as unverified.
 
 ## 2. Audit the live site
 
-Use a browser tool if available to capture desktop (~1440px), tablet (~768px) and mobile (~390px) screenshots of every main page. These are the "before" record.
+Default to a local headless browser — `playwright-core` installed in a scratch directory (not the project) driving the system Chromium/Chrome via `executablePath` — to capture desktop (~1440px), tablet (~768px) and mobile (~390px) screenshots of every main page. These are the "before" record. It runs without user interaction and can script whole journeys; use a browser extension only when the user wants to watch or needs their own signed-in session. Measure horizontal overflow with `document.documentElement.scrollWidth - innerWidth`, not by eye.
 
 Before each full-page screenshot, scroll through the whole page and wait for the network to go idle, so lazy-loaded images and scroll-triggered animations have loaded. Otherwise they show as blank boxes. Before reporting a missing or broken image, confirm it in the page itself (for example `img.complete && img.naturalWidth === 0`), not from the screenshot alone.
 
@@ -45,7 +47,7 @@ Score each area and record concrete findings with location (page, component, fil
 | **Accessibility** | Contrast, alt text, labels, heading order, keyboard access, visible focus. |
 | **SEO & metadata** | Titles, descriptions, headings, OG tags, favicon, broken canonical/redirects. |
 | **Performance** | Oversized images, layout shift, render-blocking assets, heavy unused dependencies. |
-| **Trust & truthfulness** | Fabricated testimonials, ratings, credentials, or claims that need removing or verifying. |
+| **Trust & truthfulness** | Fabricated testimonials, ratings, credentials, or claims that need removing or verifying; galleries of fictional work shown as past client work; promises that rely on an unbuilt manual step (e.g. "we'll email you the link" with no email service). |
 
 ## 3. Report findings and agree scope
 
@@ -87,7 +89,7 @@ Only recommend replacing large parts of the app (framework migration, full rewri
 
 ## 5. Design direction
 
-- If a `frontend-design` or `ui-ux-pro-max` skill (or equivalent) is installed, read and use it for the visual direction, palette, typography, and accessibility checks.
+- If design skills are installed, use `frontend-design` (or equivalent) for the visual direction and `ui-ux-pro-max` (or similar) for palette and font checks, contrast, and accessibility rules. Don't adopt a design-system generator's suggested style wholesale; its defaults (trust-blue + orange CTA, Poppins, glassmorphism) are the generic look to move away from.
 - Start from the existing brand. Evolve it unless the user asked for a new identity.
 - Write a short design brief before restyling: target feel, what stays, what changes, and what makes the result specific to this business rather than a generic template.
 - Check the existing site and your plan for common generic-design tells, and remove them unless the brand needs them:
@@ -120,14 +122,16 @@ Treat mobile as its own layout in every change, not a squeezed desktop. This app
 - Rewrite copy to be specific, scannable, and in the business's voice. Keep facts the user supplied; ask about anything unclear.
 - Never invent testimonials, reviews, ratings, customer counts, awards, credentials, partnerships, addresses, or prices. Flag existing ones that look fabricated and ask before keeping them.
 - Replace placeholder, lorem ipsum, and TODO content. If real content is missing, ask or use clearly neutral copy.
-- Images: replace broken, low-quality, or irrelevant images with licensed or generated assets stored in the project; add useful alt text. Do not present generated people as real staff or customers.
+- Images: replace broken, low-quality, or irrelevant images with licensed or generated assets stored in the project; add useful alt text. Do not present generated people as real staff or customers. With no image tool, or for software and design businesses, code-drawn illustrations and example screens (SVG) are a strong option.
+- Work the business hasn't actually done (sample projects, mockups for fictional clients) must be labelled as examples, e.g. "Example designs", never presented as client work.
+- Any promise that depends on a person acting by hand (sending a meeting link, calling to confirm) goes in the completion report as a manual step, and the admin view should make it obvious.
 
 ## 8. Functionality fixes
 
 - Fix bugs at the root cause in shared code; check all callers of anything you change.
 - Every visible control must work as labeled. Remove or fix dead links and buttons.
-- Forms: validation, loading, success, and error states; don't claim an email was sent unless a service confirms it.
-- Commerce and booking: correct totals, server-side validation, no conflicting bookings.
+- Forms: validation, loading, success, and error states; keep the visitor's input after a failed submit (React 19 resets forms after a server action — return the values with the errors). Don't claim an email was sent unless a service confirms it; real outbound email needs a verified sending domain.
+- Commerce and booking: correct totals, server-side validation, no conflicting bookings. Booking calendars need holiday and closure handling (at least admin blocking); take holiday dates only from official sources, since many countries move them each year.
 - Auth and admin: keep server-side authorization intact; don't loosen access to make something work.
 - Do not reset databases, run destructive migrations, or alter user data without explicit approval.
 
@@ -148,6 +152,8 @@ Treat mobile as its own layout in every change, not a squeezed desktop. This app
 - Re-check every audit finding you addressed.
 - Walk the main user journeys end to end; confirm nothing that worked before is broken.
 - Check console and server logs for new errors.
+- Delete any test records you created (match them by your test emails) and stop only servers you started, by task or PID, never with a broad `pkill`.
+- If the site is deployed as part of the work: secrets stay in host environment variables (demo passwords included), schema changes run automatically and idempotently, and the live URL gets one real end-to-end write plus a repeated admin sign-in/sign-out to catch per-instance state.
 
 Do not claim tests passed unless they were run. If something cannot be verified, say so.
 
@@ -158,6 +164,8 @@ Do not claim tests passed unless they were run. If something cannot be verified,
 - Findings deliberately not addressed, and why.
 - Files and areas changed; anything that may affect other parts of the app.
 - URL changes and redirects, if any.
+- Manual steps the site promises and demo-only settings (e.g. weak demo passwords).
+- Live URL and what was verified there, if deployed.
 - Checks run and their results.
 - Remaining recommendations, ranked by impact.
 
@@ -175,3 +183,6 @@ Do not claim tests passed unless they were run. If something cannot be verified,
 | Reporting blank images from an unscrolled full-page screenshot | Scroll the page first; confirm in the DOM. |
 | Editing a project with no version control | Propose `git init` and a snapshot commit first. |
 | Treating mobile as "it fits, so it's fine" | Check each width and give key screens their own mobile layout. |
+| A swipeable chip/date row stretching the whole page | `<fieldset>` and grid/flex children default to min-content width; add `min-width: 0`. |
+| Keeping SQLite or file storage when moving to a serverless host | Move to a hosted database before deploying. |
+| Writing data code from memory on a new framework version | Read the version-matched docs in `node_modules` first. |
